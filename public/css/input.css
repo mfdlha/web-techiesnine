@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  .dark select,
+  .dark input,
+  .dark textarea {
+    color-scheme: dark;
+  }
+}
+
 @layer utilities {
   .bg-hatch {
     background-image: repeating-linear-gradient(

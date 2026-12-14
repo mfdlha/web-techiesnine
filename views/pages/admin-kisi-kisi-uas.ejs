@@ -1,0 +1,46 @@
+<div class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+  <div class="mb-8">
+    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">Manajemen Akademik</p>
+    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-stone-900 dark:text-white">Kelola Kisi-kisi UAS</h1>
+    <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">Tambahkan materi kisi-kisi yang akan tampil pada halaman mahasiswa.</p>
+  </div>
+
+  <% if (status === 'sukses') { %><div class="mb-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">Kisi-kisi berhasil ditambahkan.</div><% } %>
+  <% if (status === 'dihapus') { %><div class="mb-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">Kisi-kisi berhasil dihapus.</div><% } %>
+  <% if (status === 'invalid') { %><div class="mb-5 rounded-xl bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">Mata kuliah dan isi kisi-kisi wajib diisi. Pastikan tautan menggunakan alamat HTTP atau HTTPS.</div><% } %>
+  <% if (status === 'gagal') { %><div class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-800 dark:text-rose-300">Data gagal diproses. Silakan coba lagi.</div><% } %>
+
+  <section class="mb-8 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C1B1A] p-5 sm:p-6">
+    <h2 class="text-lg font-bold text-stone-900 dark:text-white">Tambah kisi-kisi</h2>
+    <form action="/admin/kisi-kisi-uas" method="POST" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <label class="text-sm font-medium text-stone-700 dark:text-stone-300 md:col-span-2">Mata kuliah
+        <select name="matkul" required class="mt-1.5 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100 px-3 py-2.5 text-sm">
+          <option value="">Pilih mata kuliah</option>
+          <% mataKuliah.forEach(m => { %><option value="<%= m.nama_matkul %>"><%= m.nama_matkul %></option><% }); %>
+        </select>
+      </label>
+      <label class="text-sm font-medium text-stone-700 dark:text-stone-300 md:col-span-2">Isi kisi-kisi
+        <textarea name="deskripsi" required rows="7" placeholder="Tuliskan materi, bab, konsep, atau bentuk soal yang perlu dipelajari... Gunakan Markdown untuk format teks." class="mt-1.5 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white text-stone-900 placeholder-stone-400 dark:bg-stone-900 dark:text-stone-100 dark:placeholder-stone-500 px-3 py-2.5 text-sm"></textarea>
+        <span class="mt-1 block text-xs font-normal text-stone-500 dark:text-stone-400">Markdown didukung: **tebal**, *miring*, daftar, tautan, dan kode.</span>
+      </label>
+      <label class="text-sm font-medium text-stone-700 dark:text-stone-300 md:col-span-2">Link materi pendukung (opsional)
+        <input type="url" name="link_materi" placeholder="https://..." class="mt-1.5 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white text-stone-900 placeholder-stone-400 dark:bg-stone-900 dark:text-stone-100 dark:placeholder-stone-500 px-3 py-2.5 text-sm">
+      </label>
+      <div class="md:col-span-2"><button type="submit" class="rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">Simpan kisi-kisi</button></div>
+    </form>
+  </section>
+
+  <section class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C1B1A] p-5 sm:p-6">
+    <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold text-stone-900 dark:text-white">Kisi-kisi tersimpan</h2><span class="text-xs text-stone-500"><%= kisiKisi.length %> entri</span></div>
+    <% if (kisiKisi.length) { %>
+      <div class="divide-y divide-stone-100 dark:divide-stone-800">
+        <% kisiKisi.forEach(item => { %>
+          <div class="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0"><span class="text-xs font-semibold text-stone-500"><%= item.matkul %></span><div class="prose prose-sm prose-stone dark:prose-invert mt-1 max-w-none"><%- marked(item.deskripsi) %></div></div>
+            <form action="/admin/kisi-kisi-uas/delete/<%= item.id %>" method="POST" onsubmit="return confirm('Hapus kisi-kisi ini?')"><button class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/30">Hapus</button></form>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %><p class="py-6 text-center text-sm text-stone-500">Belum ada kisi-kisi UAS.</p><% } %>
+  </section>
+</div>

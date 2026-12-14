@@ -12,7 +12,19 @@ const app = express();
 // Markdown Renderer Helper untuk EJS Views
 app.locals.marked = (text) => {
   if (!text) return '';
-  return marked.parseInline ? marked.parseInline(text) : marked(text);
+  const safeMarkdown = String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  const renderer = new marked.Renderer();
+  renderer.link = (href, title, label) => {
+    const target = String(href || '');
+    const safeHref = /^(https?:\/\/|mailto:|\/|#)/i.test(target) ? target : '#';
+    const escapedHref = safeHref.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const titleAttribute = title ? ` title="${String(title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : '';
+    return `<a href="${escapedHref}"${titleAttribute}>${label}</a>`;
+  };
+  return marked.parse(safeMarkdown, { renderer, gfm: true, breaks: true });
 };
 
 // Inisialisasi Tabel & Seeding Database Turso (SQLite)
@@ -376,7 +388,28 @@ app.get('/kas/pengeluaran', async (req, res) => {
   }
 });
 
-// 4. GET /mentari - Jadwal Mentari E-Learning UNPAM (Mendukung Auto-Archive)
+// Kisi-kisi UAS yang dapat dilihat mahasiswa
+app.get('/kisi-kisi-uas', async (req, res) => {
+  try {
+    const result = await db.execute('SELECT * FROM kisi_kisi_uas ORDER BY matkul ASC, id DESC');
+    res.render('pages/kisi-kisi-uas', {
+      title: 'Kisi-kisi UAS - techiesnine | 05TPLP009',
+      currentPage: 'kisi-kisi-uas',
+      isAdmin: false,
+      kisiKisi: result.rows || []
+    });
+  } catch (error) {
+    console.error('Error saat memuat kisi-kisi UAS:', error);
+    res.render('pages/kisi-kisi-uas', {
+      title: 'Kisi-kisi UAS - techiesnine | 05TPLP009',
+      currentPage: 'kisi-kisi-uas',
+      isAdmin: false,
+      kisiKisi: []
+    });
+  }
+});
+
+// GET /mentari - Jadwal Mentari E-Learning UNPAM (Mendukung Auto-Archive)
 app.get('/mentari', async (req, res) => {
   try {
     const nowIso = new Date().toISOString();

@@ -2,6 +2,25 @@ const db = require('../config/db');
 
 async function initDb() {
   try {
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS kas_spreadsheet_sources (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        pemasukan_url TEXT NOT NULL,
+        pengeluaran_url TEXT NOT NULL
+      )
+    `);
+
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS kisi_kisi_uas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        matkul TEXT NOT NULL,
+        judul TEXT NOT NULL,
+        deskripsi TEXT NOT NULL,
+        link_materi TEXT DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     // 1. Tabel tugas
     await db.execute(`
       CREATE TABLE IF NOT EXISTS tugas (
